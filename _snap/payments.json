@@ -1,0 +1,214 @@
+[
+  {
+    "status": "PAID_OUT",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/157b562f-f077-478e-9f0e-976be2e450d15204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304CC4F",
+    "idTransaction": "df1f8a7fa8426bb40519469b95dbba",
+    "environment": "live",
+    "amount": 30,
+    "client": {
+      "name": "Ana",
+      "phone": "559491287627"
+    },
+    "phone": "559491287627",
+    "jid": "232500001509407@lid",
+    "plan": "Sawney + Placa",
+    "createdAt": 1790035655434,
+    "paidAt": 1790035718048,
+    "applied": true
+  },
+  {
+    "status": "PAID_OUT",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/1216a323-6077-4070-8735-c45b730135065204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304937A",
+    "idTransaction": "82271051a9412c8a3e1cefda3231f6",
+    "environment": "live",
+    "amount": 30,
+    "client": {
+      "name": "BIᄂᄂY",
+      "phone": "5511952301016"
+    },
+    "phone": "5511952301016",
+    "jid": "54920082382987@lid",
+    "plan": "Sawney + Placa",
+    "createdAt": 1790038993374,
+    "paidAt": 1790039119300,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/b97494d4-a3cc-4a97-8c1b-ccd6cddf55205204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304C88D",
+    "idTransaction": "198d9d68234b42b0d38baaf363b629",
+    "environment": "live",
+    "amount": 15,
+    "client": {
+      "name": "Junior",
+      "phone": "5519997105013"
+    },
+    "phone": "5519997105013",
+    "jid": "147003996684395@lid",
+    "plan": "Sawney",
+    "months": 1,
+    "createdAt": 1790075721605,
+    "paidAt": 1790077635396,
+    "manual": true,
+    "applied": true
+  },
+  {
+    "status": "PAID_OUT",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/5677ae3c-5600-498a-babe-1d77d1b653fa5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304430F",
+    "idTransaction": "2498a6b0e14060b7b4d5b9cb31d5e6",
+    "environment": "live",
+    "amount": 30,
+    "client": {
+      "name": "João",
+      "phone": "554299126164"
+    },
+    "phone": "554299126164",
+    "jid": "268207973740792@lid",
+    "plan": "Sawney + Placa",
+    "months": 1,
+    "createdAt": 1790076175315,
+    "paidAt": 1790076243700,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/a54e3340-4216-49fb-9f3e-77863a5bfb2e5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***63045C54",
+    "idTransaction": "96788aad9441e8ba2b6482088b0b43",
+    "environment": "live",
+    "amount": 16,
+    "client": {
+      "name": "Ocimar Falcao",
+      "phone": "559191110727"
+    },
+    "phone": "559191110727",
+    "jid": "175277749575683@lid",
+    "plan": "Sawney",
+    "months": 1,
+    "createdAt": 1790097690007,
+    "paidAt": 1790097787845,
+    "manual": false,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/f2e772d3-50cc-4c5f-8261-a9e29d2306495204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***630477ED",
+    "idTransaction": "d0288702e849f9ad5c5fa3c3bd7f0c",
+    "environment": "live",
+    "amount": 30,
+    "client": {
+      "name": "📍🎓💼🫰💰⚖️",
+      "phone": "5517992572170"
+    },
+    "phone": "5517992572170",
+    "jid": "93226677567605@lid",
+    "plan": "Sawney + Placa",
+    "months": 1,
+    "createdAt": 1790097876559,
+    "paidAt": 1790099168913,
+    "manual": false,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/609465c4-0b69-4ab1-adf5-c76e163c89c25204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***63041353",
+    "idTransaction": "d03d70449b4f07b5c3c420d1b50187",
+    "environment": "live",
+    "amount": 16,
+    "client": {
+      "name": "Tereu",
+      "phone": "557192094858"
+    },
+    "phone": "557192094858",
+    "jid": "111351741587604@lid",
+    "plan": "Placa",
+    "months": 1,
+    "createdAt": 1790123735419,
+    "paidAt": 1790123856123,
+    "manual": false,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/e658743e-a85f-417c-a96f-0d3acc420cd65204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***63049C88",
+    "idTransaction": "8c3c794d1b484a801eb7c7335af63c",
+    "environment": "live",
+    "amount": 31,
+    "client": {
+      "name": "Pina Cell",
+      "phone": "556298318624"
+    },
+    "phone": "556298318624",
+    "jid": "201507366506506@lid",
+    "plan": "Sawney + Placa",
+    "months": 1,
+    "createdAt": 1790163077781
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/140400c1-c058-4dd1-bad9-452fdc6f55eb5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***630493ED",
+    "idTransaction": "65161fb1314d45b29ee2959544a102",
+    "environment": "live",
+    "amount": 15,
+    "client": {
+      "name": "Turcão 🦉",
+      "phone": "553185966505"
+    },
+    "phone": "553185966505",
+    "jid": "145041246920867@lid",
+    "plan": "Sawney",
+    "months": 1,
+    "createdAt": 1790177143087,
+    "paidAt": 1790177293650,
+    "manual": false,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/c5da3abe-7f73-425a-93bb-493f3146c7bd5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304DE67",
+    "idTransaction": "37b35c4f4c422eb916060001ff6c3b",
+    "environment": "live",
+    "amount": 60,
+    "client": {
+      "name": "Gleiciano 😎",
+      "phone": "558597882611"
+    },
+    "phone": "558597882611",
+    "jid": "249400865615980@lid",
+    "plan": "Sawney",
+    "months": 4,
+    "createdAt": 1790184809647
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/c8b3fbbb-ac4b-4f71-8dd1-5c40f634652e5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304B986",
+    "idTransaction": "17fe683a8b4123b30bf5c43f904161",
+    "environment": "live",
+    "amount": 16,
+    "client": {
+      "name": "Laercio Consutas Veicular",
+      "phone": "558781709944"
+    },
+    "phone": "558781709944",
+    "jid": "217532040519858@lid",
+    "plan": "Sawney",
+    "months": 1,
+    "createdAt": 1790185029274,
+    "paidAt": 1790185074622,
+    "manual": false,
+    "applied": true
+  },
+  {
+    "status": "WAITING_FOR_APPROVAL",
+    "paymentCode": "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/a3f23deb-73ec-4ada-b93b-8282dbd7678c5204000053039865802BR5924LOFY_PAY_TECNOLOGIA_LTDA6007GOIANIA62070503***6304E8A7",
+    "idTransaction": "c4588022964459aef43d26b97664dd",
+    "environment": "live",
+    "amount": 31,
+    "client": {
+      "name": "REIS",
+      "phone": "55 31 9183-6994"
+    },
+    "phone": "553191836994",
+    "plan": "Sawney + Placa",
+    "createdAt": 1790189839221
+  }
+]
