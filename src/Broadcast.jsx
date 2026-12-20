@@ -8,6 +8,13 @@ const mentionOptions = [
   { id: 'noAdmins', label: 'Marcar todos menos admins' },
 ]
 
+const groupScopeOptions = [
+  { id: 'all', label: 'Todos' },
+  { id: 'open', label: 'Somente abertos' },
+  { id: 'closed', label: 'Fechados — bot é admin' },
+  { id: 'blocked', label: 'Fechados — sem admin' },
+]
+
 function Toggle({ checked, onChange, label }) {
   return <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`toggle ${checked ? 'on' : ''}`} onClick={onChange}><i /></button>
 }
@@ -21,6 +28,7 @@ export function Broadcast({ wa }) {
   const [text, setText] = useState('')
   const [image, setImage] = useState(null)
   const [mentionMode, setMentionMode] = useState('none')
+  const [groupScope, setGroupScope] = useState('all')
   const [delay, setDelay] = useState({ min: 20, max: 45 })
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
@@ -51,6 +59,18 @@ export function Broadcast({ wa }) {
     try { await call('/api/broadcast/ignored', { identifiers: [...next] }) } catch (failure) { setError(failure.message) }
   }
 
+  const saveIgnored = async (next) => {
+    setIgnoredState(next)
+    try { await call('/api/broadcast/ignored', { identifiers: [...next] }) } catch (failure) { setError(failure.message) }
+  }
+
+  const matchesScope = (group) => {
+    if (groupScope === 'open') return !group.announce
+    if (groupScope === 'closed') return Boolean(group.announce && group.isAdmin)
+    if (groupScope === 'blocked') return Boolean(group.blocked)
+    return true
+  }
+
   const saveDelay = async (patch) => {
     const next = { ...delay, ...patch }
     setDelay(next)
@@ -67,7 +87,8 @@ export function Broadcast({ wa }) {
     reader.readAsDataURL(file)
   }
 
-  const targets = groups ? groups.filter((group) => !ignored.has(group.identifier)) : []
+  const scopedGroups = groups ? groups.filter(matchesScope) : []
+  const targets = scopedGroups.filter((group) => !ignored.has(group.identifier))
   const min = Math.max(5, Number(delay.min) || 5)
   const max = Math.max(min, Number(delay.max) || min)
   const estimate = targets.length * ((min + max) / 2)
@@ -83,6 +104,19 @@ export function Broadcast({ wa }) {
   const abertos = groups?.filter((group) => !group.announce).length || 0
   const fechadosAdmin = groups?.filter((group) => group.announce && group.isAdmin).length || 0
   const bloqueados = groups?.filter((group) => group.blocked).length || 0
+  const scopeCounts = { all: groups?.length || 0, open: abertos, closed: fechadosAdmin, blocked: bloqueados }
+
+  const selectScope = () => {
+    const next = new Set(ignored)
+    scopedGroups.forEach((group) => next.delete(group.identifier))
+    saveIgnored(next)
+  }
+
+  const clearScope = () => {
+    const next = new Set(ignored)
+    scopedGroups.forEach((group) => next.add(group.identifier))
+    saveIgnored(next)
+  }
 
   return <div className="page">
     <div className="page-heading">
@@ -101,14 +135,26 @@ export function Broadcast({ wa }) {
       </div>
 
       <section className="panel-card contract-card">
-        <div className="contract-head"><div><h2>Grupos</h2><p className="hint">Desligue os que não devem receber divulgação. Isso fica salvo — vale para os próximos envios também.</p></div></div>
+        <div className="contract-head">
+          <div><h2>Grupos</h2><p className="hint">Filtre por tipo de grupo e desmarque os que não devem receber divulgação. Isso fica salvo para os próximos envios.</p></div>
+        </div>
+        <div className="segmented broadcast-scopes" aria-label="Filtrar grupos por tipo">
+          {groupScopeOptions.map((option) => <button type="button" key={option.id} className={groupScope === option.id ? 'active' : ''} onClick={() => setGroupScope(option.id)}>
+            {option.label} <small>{scopeCounts[option.id]}</small>
+          </button>)}
+        </div>
+        <div className="audit-buttons">
+          <button type="button" className="button ghost" disabled={!scopedGroups.length} onClick={selectScope}>Selecionar todos desta opção</button>
+          <button type="button" className="button ghost" disabled={!scopedGroups.length} onClick={clearScope}>Desmarcar todos desta opção</button>
+        </div>
         <div className="broadcast-list">
-          {groups.map((group) => <div className={`contract-row ${ignored.has(group.identifier) ? '' : 'on'}`} key={group.identifier}>
+          {scopedGroups.map((group) => <div className={`contract-row ${ignored.has(group.identifier) ? '' : 'on'}`} key={group.identifier}>
             <div className="contract-row-main">
               <Toggle checked={!ignored.has(group.identifier)} onChange={() => toggleIgnored(group.identifier)} label={`Incluir ${group.name} na divulgação`} />
               <div><b>{group.name}</b><small>{group.size} pessoas · {group.blocked ? 'Fechado — bot não é admin, não recebe' : group.announce ? 'Fechado — bot é admin, recebe' : 'Aberto'}</small></div>
             </div>
           </div>)}
+          {!scopedGroups.length && <p className="hint">Nenhum grupo encontrado nesta opção.</p>}
         </div>
       </section>
 
@@ -121,7 +167,7 @@ export function Broadcast({ wa }) {
           : <label className="button ghost"><ImageIcon size={16} /> Anexar imagem<input type="file" accept="image/*" hidden onChange={onImage} /></label>}
         {imageError && <p className="error">{imageError}</p>}
         <div className="form-row">
-          <label>Enviar para<input disabled value={`${targets.length} de ${groups.length} grupos`} /></label>
+          <label>Enviar para<input disabled value={`${targets.length} de ${scopedGroups.length} grupos desta opção`} /></label>
           <label>Delay mínimo entre grupos (s)<input type="number" min="5" value={delay.min} onChange={(event) => saveDelay({ min: event.target.value })} /></label>
           <label>Delay máximo entre grupos (s)<input type="number" min="5" value={delay.max} onChange={(event) => saveDelay({ max: event.target.value })} /></label>
         </div>

@@ -402,6 +402,7 @@ small.hint { font-size: 13px; }
 .flow li b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 12.5px; }
 .contract-groups, .broadcast-list { display: grid; gap: 10px; }
 .broadcast-list { max-height: 440px; overflow: auto; }
+.broadcast-scopes { margin: 14px 0 10px; }
 .contract-row { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .contract-row.on { border-color: var(--ok-dot); background: color-mix(in srgb, var(--ok-bg) 40%, transparent); }
 .contract-row-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
