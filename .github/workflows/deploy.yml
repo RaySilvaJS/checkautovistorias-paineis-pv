@@ -1,0 +1,78 @@
+name: Deploy Checkauto
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checkauto-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VPS_SSH_PRIVATE_KEY" ] || [ -z "$VPS_SSH_KNOWN_HOSTS" ]; then
+            echo "::error::Configure VPS_SSH_PRIVATE_KEY and VPS_SSH_KNOWN_HOSTS in repository Actions secrets."
+            exit 1
+          fi
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$HOME/.ssh/checkauto_deploy"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/checkauto_deploy" "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -f "$HOME/.ssh/checkauto_deploy" >/dev/null
+
+      - name: Upload application
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ]; then
+            echo "::error::Configure VPS_HOST and VPS_USER in repository Actions secrets."
+            exit 1
+          fi
+          VPS_SSH_PORT="${VPS_SSH_PORT:-22}"
+          if ! [[ "$VPS_SSH_PORT" =~ ^[0-9]+$ ]]; then
+            echo "::error::VPS_SSH_PORT must be a number."
+            exit 1
+          fi
+          SSH_COMMON=(-i "$HOME/.ssh/checkauto_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+          ssh "${SSH_COMMON[@]}" -p "$VPS_SSH_PORT" "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          APP_DIR=/opt/checkauto
+          cd "$APP_DIR"
+          git pull --ff-only origin main
+          npm install
+          npm run build
+          curl --fail --silent --show-error --max-time 5 -X POST http://127.0.0.1:7002/api/restart
+          for attempt in {1..15}; do
+            if ! curl --fail --silent --max-time 2 http://127.0.0.1:7002/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          mkdir -p logs
+          : > logs/deploy-server.log
+          nohup npm start > logs/deploy-server.log 2>&1 < /dev/null &
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:7002/ >/dev/null; then
+              echo "Application is responding on port 7002."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::npm start did not become healthy. Recent server log:"
+          tail -n 80 logs/deploy-server.log
+          exit 1
+          REMOTE

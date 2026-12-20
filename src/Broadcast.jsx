@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Image as ImageIcon, Megaphone, Send, X } from 'lucide-react'
+import { Image as ImageIcon, Megaphone, Send, Video as VideoIcon, X } from 'lucide-react'
 import { call } from './Messaging.jsx'
 
 const mentionOptions = [
@@ -26,13 +26,13 @@ export function Broadcast({ wa }) {
   const [ignored, setIgnoredState] = useState(new Set())
   const [loading, setLoading] = useState(false)
   const [text, setText] = useState('')
-  const [image, setImage] = useState(null)
+  const [media, setMedia] = useState(null)
   const [mentionMode, setMentionMode] = useState('none')
   const [groupScope, setGroupScope] = useState('all')
   const [delay, setDelay] = useState({ min: 20, max: 45 })
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
-  const [imageError, setImageError] = useState('')
+  const [mediaError, setMediaError] = useState('')
   const now = useTick(status?.running)
 
   useEffect(() => { call('/api/broadcast/delay').then(setDelay).catch(() => {}) }, [])
@@ -77,13 +77,22 @@ export function Broadcast({ wa }) {
     try { await call('/api/broadcast/delay', next) } catch { /* tenta de novo no próximo ajuste */ }
   }
 
-  const onImage = (event) => {
+  const onMedia = (event, type) => {
     const file = event.target.files[0]; event.target.value = ''
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { setImageError('A imagem precisa ter no máximo 5 MB.'); return }
-    setImageError('')
+    const maxSize = type === 'video' ? 10 * 1024 * 1024 : 5 * 1024 * 1024
+    if (file.size > maxSize) {
+      setMediaError(type === 'video' ? 'O vídeo precisa ter no máximo 10 MB.' : 'A imagem precisa ter no máximo 5 MB.')
+      return
+    }
+    if (type === 'video' && file.type !== 'video/mp4') {
+      setMediaError('Envie um vídeo no formato MP4.')
+      return
+    }
+    setMediaError('')
     const reader = new FileReader()
-    reader.onload = () => setImage(reader.result)
+    reader.onload = () => setMedia({ type, data: reader.result })
+    reader.onerror = () => setMediaError('Não foi possível ler o arquivo selecionado.')
     reader.readAsDataURL(file)
   }
 
@@ -96,7 +105,7 @@ export function Broadcast({ wa }) {
   const send = async () => {
     setError('')
     if (!window.confirm(`Enviar para ${targets.length} grupos? Tempo estimado: ${duration(estimate)}.`)) return
-    try { setStatus(await call('/api/broadcast/send', { text, image, mentionMode, groups: targets, delay: { min, max } })) }
+    try { setStatus(await call('/api/broadcast/send', { text, image: media?.type === 'image' ? media.data : null, video: media?.type === 'video' ? media.data : null, mentionMode, groups: targets, delay: { min, max } })) }
     catch (failure) { setError(failure.message) }
   }
   const cancel = async () => { try { setStatus(await call('/api/broadcast/cancel', {})) } catch (failure) { setError(failure.message) } }
@@ -163,9 +172,15 @@ export function Broadcast({ wa }) {
         <div className="chips">{mentionOptions.map((option) => <button type="button" key={option.id} className={`chip ${mentionMode === option.id ? 'active' : ''}`} onClick={() => setMentionMode(option.id)}>{option.label}</button>)}</div>
         <small className="hint">A marcação é oculta: quem for marcado recebe a notificação, mas nenhum nome ou número aparece na mensagem.</small>
         <textarea rows={6} value={text} onChange={(event) => setText(event.target.value)} placeholder="Escreva a mensagem de divulgação…" />
-        {image ? <div className="image-preview"><img src={image} alt="Pré-visualização" /><button type="button" className="icon-button" onClick={() => setImage(null)}><X size={16} /></button></div>
-          : <label className="button ghost"><ImageIcon size={16} /> Anexar imagem<input type="file" accept="image/*" hidden onChange={onImage} /></label>}
-        {imageError && <p className="error">{imageError}</p>}
+        {media ? <div className="image-preview">
+          {media.type === 'image' ? <img src={media.data} alt="Pré-visualização" /> : <video src={media.data} controls preload="metadata" aria-label="Pré-visualização do vídeo" />}
+          <button type="button" className="icon-button" aria-label="Remover mídia" onClick={() => setMedia(null)}><X size={16} /></button>
+        </div> : <div className="broadcast-media-actions">
+          <label className="button ghost"><ImageIcon size={16} /> Anexar imagem<input type="file" accept="image/*" hidden onChange={(event) => onMedia(event, 'image')} /></label>
+          <label className="button ghost"><VideoIcon size={16} /> Anexar vídeo MP4<input type="file" accept="video/mp4" hidden onChange={(event) => onMedia(event, 'video')} /></label>
+        </div>}
+        {mediaError && <p className="error">{mediaError}</p>}
+        <small className="hint">Anexe uma imagem (até 5 MB) ou um vídeo MP4 (até 10 MB).</small>
         <div className="form-row">
           <label>Enviar para<input disabled value={`${targets.length} de ${scopedGroups.length} grupos desta opção`} /></label>
           <label>Delay mínimo entre grupos (s)<input type="number" min="5" value={delay.min} onChange={(event) => saveDelay({ min: event.target.value })} /></label>
@@ -185,7 +200,7 @@ export function Broadcast({ wa }) {
       </section> : null}
 
       <div className="modal-actions" style={{ marginTop: 0 }}>
-        <button className="button primary" disabled={status?.running || !targets.length || wa.status !== 'connected' || (!text.trim() && !image)} onClick={send}><Send size={16} /> Enviar divulgação</button>
+        <button className="button primary" disabled={status?.running || !targets.length || wa.status !== 'connected' || (!text.trim() && !media)} onClick={send}><Send size={16} /> Enviar divulgação</button>
       </div>
     </>}
     {!groups && !loading && <p className="hint">Clique em "Buscar grupos do bot" para ver a lista.</p>}

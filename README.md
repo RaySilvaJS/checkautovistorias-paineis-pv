@@ -23,3 +23,17 @@ O bot de WhatsApp deve encaminhar para `/api/bot/message` o texto recebido e os 
 Em desenvolvimento, use uma chave `sk_test_`. Chaves `sk_live_` movimentam dinheiro real. Nunca coloque uma chave em `src/`, no navegador ou no Git.
 
 Documentação: https://docs.lofypay.com/
+
+## Atualizar a VPS pelo painel
+
+O botão **Atualizar site** abre o workflow de deploy no GitHub Actions. Entre na conta GitHub que tem permissão para executar Actions e escolha **Run workflow** na branch `main`. O workflow conecta à VPS por SSH e executa `git pull --ff-only origin main`, `npm install`, `npm run build` e reinicia o servidor com `npm start`.
+
+Configure estes repository secrets em **Settings > Secrets and variables > Actions** antes de usar:
+
+- `VPS_HOST`: endereço da VPS.
+- `VPS_SSH_PORT`: porta SSH (opcional; usa `22` quando omitida).
+- `VPS_USER`: usuário SSH com permissão para atualizar `/opt/checkauto`, instalar dependências e executar `npm start`.
+- `VPS_SSH_PRIVATE_KEY`: chave privada SSH desse usuário.
+- `VPS_SSH_KNOWN_HOSTS`: entrada `known_hosts` da VPS, correspondente ao host e à porta SSH, para validar a identidade do servidor.
+
+O workflow só publica a branch `main` e só pode ser iniciado por usuários com permissão de escrita no repositório; os comandos são fixos e nenhum comando arbitrário é aceito pelo site.

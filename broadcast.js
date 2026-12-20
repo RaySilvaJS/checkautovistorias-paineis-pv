@@ -51,9 +51,11 @@ async function buildMentions(identifier, mentionMode, me, api2) {
   return info.members.filter((member) => !me.includes(base(member.id)) && (mentionMode === 'all' || !member.admin)).map((member) => member.id)
 }
 
-export function startBroadcast({ text, image, mentionMode = 'none', groups, delay }, api2 = api) {
+export function startBroadcast({ text, image, video, mentionMode = 'none', groups, delay }, api2 = api) {
   if (status.running) throw new Error('Já existe uma divulgação em andamento.')
-  if (!text?.trim() && !image) throw new Error('Escreva uma mensagem ou anexe uma imagem.')
+  if (!text?.trim() && !image && !video) throw new Error('Escreva uma mensagem ou anexe uma imagem ou vídeo.')
+  if (image && video) throw new Error('Anexe apenas uma mídia por divulgação.')
+  if (video && !/^data:video\/mp4;base64,/i.test(video)) throw new Error('O vídeo precisa estar no formato MP4.')
   const messageDelay = delay || data.messageDelay
   Object.assign(status, { running: true, cancelled: false, total: groups.length, sent: 0, skipped: 0, failed: 0, current: null, nextAt: null, log: [] })
   ;(async () => {
@@ -69,7 +71,7 @@ export function startBroadcast({ text, image, mentionMode = 'none', groups, dela
             status.log.push({ at: Date.now(), group: group.name, action: 'skipped', error: 'Grupo fechado e o bot não é admin — não consegui postar.' })
           } else {
             const mentions = await buildMentions(group.identifier, mentionMode, me, api2)
-            await api2.sendGroupMessage(group.identifier, { text, image, mentions })
+            await api2.sendGroupMessage(group.identifier, { text, image, video, mentions })
             status.sent++
             status.log.push({ at: Date.now(), group: group.name, action: 'sent', mentioned: mentions?.length || 0 })
           }

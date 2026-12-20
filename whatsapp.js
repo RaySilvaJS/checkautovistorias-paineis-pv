@@ -256,11 +256,14 @@ export async function getAllGroups() {
 }
 
 // Manda uma mensagem no grupo (com marcação oculta opcional) — usado na Divulgação de grupos
-export async function sendGroupMessage(groupJid, { text, image, mentions }) {
+export async function sendGroupMessage(groupJid, { text, image, video, mentions }) {
   if (connection.status !== 'connected' || !socket) throw new Error('WhatsApp não está conectado.')
   if (image) {
     const buffer = Buffer.from(image.replace(/^data:[^,]+,/, ''), 'base64')
     await socket.sendMessage(groupJid, { image: buffer, caption: text || undefined, mentions })
+  } else if (video) {
+    const buffer = Buffer.from(video.replace(/^data:[^,]+,/, ''), 'base64')
+    await socket.sendMessage(groupJid, { video: buffer, mimetype: 'video/mp4', caption: text || undefined, mentions })
   } else {
     await socket.sendMessage(groupJid, { text, mentions })
   }
