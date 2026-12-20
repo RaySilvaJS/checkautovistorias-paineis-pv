@@ -624,7 +624,11 @@ app.get('/api/pay/:token', async (request, response) => {
 })
 
 const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist')
-app.use(express.static(distDir))
+app.use(express.static(distDir, {
+  setHeaders: (response, filename) => {
+    if (filename.endsWith('.html') || filename.includes(`${path.sep}assets${path.sep}`)) response.set('Cache-Control', 'no-store')
+  },
+}))
 app.get('/{*splat}', (request, response, next) => request.path.startsWith('/api/') ? next() : response.sendFile(path.join(distDir, 'index.html')))
 
 // Reinicia o bot para aplicar mudanças de código: responde, fecha o processo e o gerenciador do servidor sobe de novo
