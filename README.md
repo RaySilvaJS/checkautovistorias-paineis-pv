@@ -6,7 +6,7 @@ Painel de clientes, vencimentos, grupos monitorados e cobranças Pix.
 
 Na tela **Clientes**, use **Buscar contatos do WhatsApp** para revisar os nomes e números já reconhecidos pela sessão conectada, ou importe uma agenda exportada em `.vcf`/`.csv`. A lista reconhecida pela sessão pode ser parcial; para recuperar toda a agenda, exporte os contatos pelo celular e carregue o arquivo.
 
-Os contatos são apresentados um de cada vez. Confira e ajuste nome, telefone, plano e vencimento; cada cadastro só é salvo ao clicar em **Confirmar e cadastrar**. Datas e planos identificados no nome do contato são apenas sugestões, e números já cadastrados são destacados.
+Só entram na revisão contatos cujo nome salvo contém uma data válida e um emoji. Eles são apresentados um de cada vez. Confira e ajuste nome, telefone, plano e vencimento; cada cadastro só é salvo ao clicar em **Confirmar e cadastrar**. Datas e planos identificados no nome do contato são apenas sugestões, e números já cadastrados são destacados.
 
 ## LofyPay
 

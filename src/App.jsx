@@ -6,7 +6,7 @@ import { BotEditor } from './BotEditor.jsx'
 import { Groups } from './Groups.jsx'
 import { ackPayment, call, jidOf, fetchBalance, fetchCashouts, fetchConfirmed, fetchState, setPlanPrices, fetchGroupInfo, isProtectedPhone, pushState, requestCashout, toDigits, BulkForm, GroupPresence, PromotionWatch, RenewalRequests, SendForm, TemplatesForm, WhatsAppChip, WhatsAppPanel, loadTemplates, useProtectedNumbers, useWhatsApp } from './Messaging.jsx'
 import { ContactImport } from './ContactImport.jsx'
-import { parseContactFile } from './contactImport.js'
+import { hasDateAndEmoji, parseContactFile, parseContactName } from './contactImport.js'
 import './styles.css'
 
 // Os valores já incluem o R$1 a mais cobrado em cima do plano "de tabela" (15/30/100 -> 16/31/101).
@@ -237,8 +237,13 @@ const views = ['Visão geral', 'Clientes', 'Meus painéis', 'Grupos monitorados'
     } catch (error) { setToast(`Falha ao importar: ${error.message}`) }
   }
   const reviewContacts = (contacts, source) => {
-    if (!contacts.length) { setToast('Nenhum contato com nome e telefone foi encontrado.'); return }
-    setContactReview({ contacts, source })
+    const eligible = contacts.filter((contact) => hasDateAndEmoji(contact.sourceName || contact.name)).map((contact) => ({
+      ...contact,
+      ...parseContactName(contact.sourceName || contact.name, plans),
+      phone: contact.phone,
+    }))
+    if (!eligible.length) { setToast('Nenhum contato com data válida, emoji e telefone foi encontrado.'); return }
+    setContactReview({ contacts: eligible, source })
     setModal('contacts')
   }
   const importSavedContacts = async () => {

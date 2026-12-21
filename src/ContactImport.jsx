@@ -87,7 +87,7 @@ export function ContactImport({ contacts, source, clients, groups, plans, saveCo
   }
   const contact = contacts[index]
   return <div>
-    <p className="hint">O WhatsApp mostra apenas os contatos que esta sessão já reconheceu; para importar a agenda inteira, use um arquivo .vcf ou .csv exportado do celular.</p>
+    <p className="hint">Só aparecem contatos cujo nome salvo contém uma data válida e um emoji. O WhatsApp pode mostrar apenas os contatos que esta sessão reconheceu; para importar a agenda inteira, use um arquivo .vcf ou .csv exportado do celular.</p>
     <p className="hint contact-progress">{source} · Contato {index + 1} de {contacts.length} · {added} confirmado{added === 1 ? '' : 's'} · {skipped} pulado{skipped === 1 ? '' : 's'}</p>
     <ContactStep key={`${index}:${contact.phone}`} contact={contact} clients={clients} groups={groups} plans={plans} onSave={(client) => { saveContact(client); advance(true) }} onSkip={() => advance(false)} />
     <p className="hint contact-bottom-note">Se não confirmar, o contato não será adicionado. Contatos repetidos são destacados para você pular.</p>

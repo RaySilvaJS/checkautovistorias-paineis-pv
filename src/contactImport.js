@@ -6,6 +6,12 @@ function validDate(year, month, day) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
+export function hasDateAndEmoji(value) {
+  const name = String(value || '')
+  const match = name.match(/\b(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})\b/)
+  return Boolean(match && validDate(Number(match[3]), Number(match[2]), Number(match[1])) && /\p{Extended_Pictographic}/u.test(name))
+}
+
 function detailsFromName(value, plans) {
   const displayName = String(value || '').replace(/\s+/g, ' ').trim()
   const dateMatch = displayName.match(/\b(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})\b/)
@@ -19,8 +25,10 @@ function detailsFromName(value, plans) {
   const name = dateMatch
     ? displayName.slice(dateMatch.index + dateMatch[0].length).replace(/^[\s|·,:;-]+/, '').trim()
     : displayName.replace(/^(?:🔍|💎|🏷️|🚗)\s*/, '').trim()
-  return { name: name || displayName, due, planHint }
+  return { name: name || displayName, due, planHint, sourceName: displayName }
 }
+
+export const parseContactName = (value, plans = []) => detailsFromName(value, plans)
 
 function parseVCard(text, plans) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n').reduce((result, line) => {
@@ -105,6 +113,7 @@ export function parseContactFile(text, filename, plans = []) {
   const contacts = extension === 'csv' ? parseCsv(text, plans) : parseVCard(text, plans)
   const seen = new Set()
   return contacts.filter((contact) => {
+    if (!hasDateAndEmoji(contact.sourceName)) return false
     const digits = digitsOnly(contact.phone).replace(/^0+/, '')
     const phone = digits.length === 10 || digits.length === 11 ? `55${digits}` : digits
     if (phone.length < 10 || seen.has(phone)) return false
