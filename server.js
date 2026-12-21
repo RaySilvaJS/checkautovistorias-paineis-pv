@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { captureConsole, countActivity, getActivity, logActivity } from './activity.js'
 import express from 'express'
 import cors from 'cors'
-import { cancelCampaign, pauseCampaign, resumeCampaign, retryFailed, setCampaignAutoResume, connect, pushNameOf, getAdminEvents, getCampaign, getConnection, getGroupMembers, groupFromLink, isBrazilian, sendPixButton, logout, onGroupMessage, onIncomingMessage, onManualMessage, resetSession, sendMessage, sendToJid, startCampaign } from './whatsapp.js'
+import { cancelCampaign, pauseCampaign, resumeCampaign, retryFailed, setCampaignAutoResume, connect, pushNameOf, getSavedContacts, getAdminEvents, getCampaign, getConnection, getGroupMembers, groupFromLink, isBrazilian, sendPixButton, logout, onGroupMessage, onIncomingMessage, onManualMessage, resetSession, sendMessage, sendToJid, startCampaign } from './whatsapp.js'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { auditGroups, daysLeft, findClientByPhone, getAdminStatus, getFullState, getPlans, getProtectedNumbers, getSnapshot, isKept, liveClients, recordRenewal, runSync, setEnabled, setProtectedNumbers, setSnapshot, startScheduler } from './adminSync.js'
 import { getBotConfig, setBotConfig } from './botConfig.js'
@@ -316,6 +316,13 @@ app.post('/api/whatsapp/group-info', async (request, response) => { try { respon
 // Clientes, grupos, planos e mensagens moram aqui, não só no navegador — assim não somem se você abrir
 // o painel de outro navegador, outra aba anônima ou outro endereço (ex.: pelo IP em vez de localhost).
 app.get('/api/state', (_request, response) => response.json(getFullState()))
+app.get('/api/contacts', (_request, response) => {
+  const contacts = getSavedContacts()
+  response.json({
+    contacts,
+    message: contacts.length ? undefined : 'A sessão ainda não reconheceu contatos com telefone. Conecte o WhatsApp para sincronizar ou importe uma agenda .vcf/.csv.',
+  })
+})
 app.post('/api/state', (request, response) => {
   try {
     // Compara o plano de cada cliente ANTES de salvar: se alguém mudou de plano na tela (ex.: Sawney -> Placa),

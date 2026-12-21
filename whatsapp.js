@@ -51,6 +51,16 @@ function rememberName(ids, name) {
   }
 }
 export const pushNameOf = (...ids) => { for (const id of ids) { const base = String(id || '').split('@')[0].split(':')[0]; if (!base) continue; const found = pushNames[`id:${base}`] || (/^\d{10,15}$/.test(base) ? pushNames[`tel:${base.slice(-8)}`] : ''); if (found) return found } return '' }
+export const getSavedContacts = () => {
+  const ownNumber = String(connection.number || '').replace(/\D/g, '')
+  const contacts = new Map()
+  for (const [key, name] of Object.entries(pushNames)) {
+    const match = key.match(/^id:(\d{10,15})$/)
+    if (!match || match[1] === ownNumber || !name) continue
+    contacts.set(match[1], { name, phone: match[1] })
+  }
+  return [...contacts.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
 // O que ESTE sistema pediu ao WhatsApp (promover/rebaixar). O WhatsApp informa só a conta que fez a mudança, e outros
 // aparelhos ou sistemas ligados no mesmo número aparecem como a mesma conta — comparar com esta lista separa os dois casos.
 const ownAdminCalls = []
