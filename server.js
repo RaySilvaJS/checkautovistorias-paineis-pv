@@ -3,17 +3,18 @@ import { captureConsole, countActivity, getActivity, logActivity } from './activ
 import express from 'express'
 import cors from 'cors'
 import { cancelCampaign, pauseCampaign, resumeCampaign, retryFailed, setCampaignAutoResume, connect, pushNameOf, getSavedContacts, getAdminEvents, getCampaign, getConnection, getGroupMembers, groupFromLink, isBrazilian, sendPixButton, logout, onGroupMessage, onIncomingMessage, onManualMessage, resetSession, sendMessage, sendToJid, startCampaign } from './whatsapp.js'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { auditGroups, daysLeft, findClientByPhone, getAdminStatus, getFullState, getPlans, getProtectedNumbers, getSnapshot, isKept, liveClients, recordRenewal, runSync, setEnabled, setProtectedNumbers, setSnapshot, startScheduler } from './adminSync.js'
 import { getBotConfig, setBotConfig } from './botConfig.js'
 import { cancelTrial, getContracts, getTrials, handleNewPayment, startTrial, recordGroupMessage, requestContractsRun, runContracts, runMissingCheck, setContractsConfig, startContractsScheduler } from './contracts.js'
 import { isCancel, matchesAny, norm, parseMonths, pickPlan, planList, render, sameHint, wantsRenewal } from './pixBot.js'
 import { cancelBroadcast, getBroadcastStatus, getIgnored, getMessageDelay, listGroups, setIgnored, setMessageDelay, startBroadcast } from './broadcast.js'
+import { exec, spawn } from 'node:child_process'
 import path from 'node:path'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { payPageHtml } from './payPage.js'
 import QRCode from 'qrcode'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 captureConsole()
 const app = express()
@@ -630,7 +631,8 @@ app.get('/api/pay/:token', async (request, response) => {
   response.set('Cache-Control', 'no-store').json({ name: payment.client?.name || '', amount: payment.amount, ref: payment.token.split('_')[1].toUpperCase(), status, code: status === 'pending' ? payment.paymentCode : null, qr })
 })
 
-const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist')
+const appDir = path.dirname(fileURLToPath(import.meta.url))
+const distDir = path.join(appDir, 'dist')
 app.use(express.static(distDir, {
   setHeaders: (response, filename) => {
     if (filename.endsWith('.html') || filename.includes(`${path.sep}assets${path.sep}`)) response.set('Cache-Control', 'no-store')
@@ -642,6 +644,47 @@ app.get('/{*splat}', (request, response, next) => request.path.startsWith('/api/
 app.post('/api/restart', (_request, response) => {
   response.json({ ok: true })
   setTimeout(() => process.exit(0), 500)
+})
+
+let updateRunning = false
+app.post('/api/update', (request, response) => {
+  const expectedSecret = process.env.UPDATE_SECRET
+  if (!expectedSecret) return response.status(503).json({ error: 'Configure UPDATE_SECRET no servidor antes de atualizar pelo painel.' })
+  if (expectedSecret.length < 32) return response.status(503).json({ error: 'UPDATE_SECRET precisa ter pelo menos 32 caracteres.' })
+  const supplied = Buffer.from(String(request.body?.secret || ''))
+  const expected = Buffer.from(expectedSecret)
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return response.status(401).json({ error: 'Chave de atualização incorreta.' })
+  if (updateRunning) return response.status(409).json({ error: 'Uma atualização já está em andamento.' })
+
+  updateRunning = true
+  exec('git pull --ff-only origin main && npm run build', { cwd: appDir, timeout: 10 * 60_000, maxBuffer: 10 * 1024 * 1024 }, (error, stdout, stderr) => {
+    if (error) {
+      updateRunning = false
+      const details = String(stderr || error.message).slice(-4000)
+      console.error('Atualização do site falhou:', details)
+      return response.status(500).json({ error: `Falha ao atualizar o site: ${details}` })
+    }
+
+    try {
+      const logFile = path.join(appDir, 'logs', 'deploy-server.log')
+      mkdirSync(path.dirname(logFile), { recursive: true })
+      const logFd = openSync(logFile, 'a')
+      const entryPoint = pathToFileURL(path.join(appDir, 'server.js')).href
+      const bootstrap = `setTimeout(() => import(${JSON.stringify(entryPoint)}), 2500)`
+      const replacement = spawn(process.execPath, ['--input-type=module', '-e', bootstrap], {
+        cwd: appDir, detached: true, stdio: ['ignore', logFd, logFd], env: process.env, windowsHide: true,
+      })
+      closeSync(logFd)
+      replacement.once('error', (spawnError) => console.error('Falha ao reiniciar o servidor atualizado:', spawnError.message))
+      replacement.unref()
+      response.json({ ok: true, output: `${stdout}${stderr}`.slice(-8000) })
+      setTimeout(() => process.exit(0), 500)
+    } catch (restartError) {
+      updateRunning = false
+      console.error('Falha ao iniciar o servidor atualizado:', restartError.message)
+      return response.status(500).json({ error: `O build terminou, mas o servidor não pôde ser reiniciado: ${restartError.message}` })
+    }
+  })
 })
 
 const server = app.listen(port, () => { console.log(`Checkauto em http://localhost:${port}`); logActivity('sistema', 'Servidor iniciado', `Porta ${port}`) })

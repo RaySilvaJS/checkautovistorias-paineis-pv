@@ -32,7 +32,11 @@ Documentação: https://docs.lofypay.com/
 
 ## Atualizar a VPS pelo painel
 
-O botão **Atualizar site** abre o workflow de deploy no GitHub Actions. Entre na conta GitHub que tem permissão para executar Actions e escolha **Run workflow** na branch `main`. O workflow conecta à VPS por SSH e executa `git pull --ff-only origin main`, `npm install`, `npm run build` e reinicia o servidor com `npm start`.
+Configure `UPDATE_SECRET` no `.env` da VPS com uma chave aleatória de pelo menos 32 caracteres (por exemplo, `openssl rand -hex 32`). O botão **Atualizar site** solicita essa chave e executa somente `git pull --ff-only origin main && npm run build`; depois inicia o servidor atualizado e encerra o processo antigo. O segredo não deve ser colocado no frontend nem no Git.
+
+Na primeira instalação dessa função, configure a chave na VPS e execute o workflow do GitHub Actions uma vez para publicar a nova versão. Depois disso, o botão do painel faz as atualizações diretamente.
+
+Também é possível iniciar o workflow de deploy no GitHub Actions manualmente em **Run workflow** na branch `main`. Esse fluxo conecta à VPS por SSH, instala dependências, compila e reinicia o servidor.
 
 Configure estes repository secrets em **Settings > Secrets and variables > Actions** antes de usar:
 
