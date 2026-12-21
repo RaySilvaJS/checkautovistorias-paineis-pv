@@ -122,7 +122,7 @@ export function useGroupLookup(phone, { interval = 0, timeout = 300000 } = {}) {
   return valid ? state : { groups: null, error: '', loading: false }
 }
 
-const groupBadge = (group) => group.error ? `⚠️ ${group.name}: ${group.error}` : !group.present ? '' : group.admin ? `✅ ${group.name} — já é admin` : group.monitored ? `⏳ ${group.name} — está no grupo, aguardando virar admin` : `⚠️ ${group.name} — está no grupo, mas esse grupo não tem monitoramento ligado (não vira admin sozinho)`
+const groupBadge = (group) => group.error ? `⚠️ ${group.name}: ${group.error === 'item-not-found' ? 'grupo não encontrado no WhatsApp; atualize o ID em Grupos monitorados' : group.error}` : !group.present ? '' : group.admin ? `✅ ${group.name} — já é admin` : group.monitored ? `⏳ ${group.name} — está no grupo, aguardando virar admin` : `⚠️ ${group.name} — está no grupo, mas esse grupo não tem monitoramento ligado (não vira admin sozinho)`
 
 // Mostra, ao digitar o número no cadastro, em quais grupos a pessoa já está
 export function GroupPresence({ phone }) {

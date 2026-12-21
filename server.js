@@ -398,13 +398,13 @@ app.post('/api/groups/members', async (request, response) => {
     for (const identifier of identifiers) {
       const info = await getGroupMembers(identifier)
       for (const member of info.members) {
-        const phone = String(member.phone || '').replace(/D/g, '')
+        const phone = String(member.phone || '').replace(/\D/g, '')
         if (info.me.includes(String(member.id).split('@')[0].split(':')[0]) || (phone && info.me.includes(phone))) { skipped.self++; continue }
         if (!phone) { skipped.unresolved++; continue }
         if (isKept(phone)) { skipped.protected++; continue }
         if (!isBrazilian(phone)) { skipped.foreign++; continue }
         if (seen.has(phone)) { seen.get(phone).groups.push(info.subject); skipped.duplicate++; continue }
-        const known = clients.find((client) => !String(client.phone).endsWith('@g.us') && String(client.phone).replace(/D/g, '').slice(-8) === phone.slice(-8))
+        const known = clients.find((client) => !String(client.phone).endsWith('@g.us') && String(client.phone).replace(/\D/g, '').slice(-8) === phone.slice(-8))
         seen.set(phone, { phone, name: known?.name || pushNameOf(phone, member.id), groups: [info.subject] })
       }
     }
@@ -424,7 +424,7 @@ const cachedMembers = async (identifier) => {
 }
 app.post('/api/groups/lookup', async (request, response) => {
   try {
-    const tail = String(request.body.phone || '').replace(/D/g, '').slice(-8)
+    const tail = String(request.body.phone || '').replace(/\D/g, '').slice(-8)
     if (tail.length < 8) throw new Error('Número incompleto.')
     if (getConnection().status !== 'connected') throw new Error('WhatsApp não está conectado.')
     const monitored = getContracts().config.groups
